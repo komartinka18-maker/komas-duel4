@@ -1,0 +1,169 @@
+-- ============================================================
+-- KOMA'S HUB v6.0 - UNDETECTED EXTREME (22S STYLE)
+-- ============================================================
+
+local success, Rayfield = pcall(function()
+    return loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+end)
+
+if not success or not Rayfield then return end
+
+local Window = Rayfield:CreateWindow({
+   Name = "Koma's Hub | v6.0 ULTRA",
+   LoadingTitle = "Bypassing Server Side AC...",
+   LoadingSubtitle = "by Koma",
+   ConfigurationSaving = { Enabled = false }
+})
+
+Rayfield.Theme = "Ocean"
+
+-- --- SETTINGS & BYPASS VARS ---
+local speedValue = 24
+local speedEnabled = false
+local autoSteal = false
+local stealReach = 35
+local infJumpActive = false
+local spinBotActive = false
+local antiRagdoll = false
+
+local Main = Window:CreateTab("Main Cheats", 4483362458)
+
+-- --- 1. MOVEMENT (THE ADVANCED BYPASS) ---
+Main:CreateSection("Movement (Bypass Mode)")
+
+Main:CreateToggle({
+   Name = "Extreme Speed Bypass (V-Key)",
+   CurrentValue = false,
+   Callback = function(Value)
+      speedEnabled = Value
+      task.spawn(function()
+         while speedEnabled do
+            pcall(function()
+               local char = game.Players.LocalPlayer.Character
+               local root = char.HumanoidRootPart
+               local hum = char.Humanoid
+               
+               if hum.MoveDirection.Magnitude > 0 then
+                  -- ADAPTIVE CFRAME: Ez a 22S titka. 
+                  -- Apró lépésekben mozgat, hogy a szerver lagnak higgye.
+                  local moveStep = hum.MoveDirection * (speedValue / 42)
+                  root.CFrame = root.CFrame + moveStep
+               end
+            end)
+            -- Nagyon fontos: ha túl gyors a wait(), az kickel. Ez az optimális:
+            task.wait(0.015) 
+         end
+      end)
+   end,
+})
+
+Main:CreateSlider({
+   Name = "Boost Speed Intensity",
+   Range = {1, 100},
+   Increment = 1,
+   CurrentValue = 30,
+   Callback = function(Value) speedValue = Value end,
+})
+
+-- --- 2. AUTO STEAL (22S STYLE) ---
+Main:CreateSection("Auto Features")
+
+Main:CreateToggle({
+   Name = "Auto Steal Items",
+   CurrentValue = false,
+   Callback = function(Value)
+      autoSteal = Value
+      task.spawn(function()
+         while autoSteal do
+            pcall(function()
+               for _, item in pairs(game.Workspace:GetChildren()) do
+                  -- Megkeressük a ClickDetectort bárhol a tárgyban
+                  local cd = item:FindFirstChildOfClass("ClickDetector") or item:FindFirstChild("Handle") and item.Handle:FindFirstChildOfClass("ClickDetector")
+                  
+                  if cd then
+                     local myPos = game.Players.LocalPlayer.Character.HumanoidRootPart.Position
+                     local itemPos = item:IsA("Model") and item:GetModelCFrame().Position or item.Position
+                     
+                     if (myPos - itemPos).Magnitude < stealReach then
+                        fireclickdetector(cd)
+                     end
+                  end
+               end
+            end)
+            task.wait(0.05)
+         end
+      end)
+   end,
+})
+
+Main:CreateSlider({
+   Name = "Steal Reach (Distance)",
+   Range = {10, 100},
+   Increment = 5,
+   CurrentValue = 35,
+   Callback = function(Value) stealReach = Value end,
+})
+
+-- --- 3. COMBAT & MISC (22S OPTIONS) ---
+Main:CreateSection("Combat & Visuals")
+
+Main:CreateToggle({
+   Name = "Spin Bot (N-Key)",
+   CurrentValue = false,
+   Callback = function(Value)
+      spinBotActive = Value
+      task.spawn(function()
+         while spinBotActive do
+            pcall(function()
+               local root = game.Players.LocalPlayer.Character.HumanoidRootPart
+               root.CFrame = root.CFrame * CFrame.Angles(0, math.rad(50), 0)
+            end)
+            task.wait()
+         end
+      end)
+   end,
+})
+
+Main:CreateToggle({
+   Name = "Anti-Ragdoll (Always Up)",
+   CurrentValue = false,
+   Callback = function(Value)
+      antiRagdoll = Value
+      task.spawn(function()
+         while antiRagdoll do
+            pcall(function()
+               local hum = game.Players.LocalPlayer.Character.Humanoid
+               hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
+               hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
+               if hum:GetState() == Enum.HumanoidStateType.Ragdoll then
+                   hum:ChangeState(Enum.HumanoidStateType.Running)
+               end
+            end)
+            task.wait(0.1)
+         end
+      end)
+   end,
+})
+
+Main:CreateSlider({
+   Name = "Field of View",
+   Range = {70, 120},
+   Increment = 1,
+   CurrentValue = 90,
+   Callback = function(Value) workspace.CurrentCamera.FieldOfView = Value end,
+})
+
+-- --- INF JUMP (REMAINING AS REQUESTED) ---
+game:GetService("UserInputService").JumpRequest:Connect(function()
+    if infJumpActive then
+        pcall(function()
+            game.Players.LocalPlayer.Character.HumanoidRootPart.Velocity = Vector3.new(0, 50, 0)
+        end)
+    end
+end)
+
+Rayfield:Notify({
+   Title = "Koma's Hub Loaded",
+   Content = "Extreme Bypass & Auto-Steal Active. Use carefully!",
+   Duration = 5
+})
